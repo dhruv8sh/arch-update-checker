@@ -1,56 +1,58 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import org.kde.plasma.components as PlasmaComponents
+import QtQuick.Controls as QQC2
 import org.kde.plasma.extras as PlasmaExtras
-import org.kde.kirigami as Kirigami
-import org.kde.ksvg as KSvg
 import "../../Util.js" as Util
 
 PlasmaExtras.ExpandableListItem {
     id: packageItem
-    property bool showSeparator
-    icon: Util.fetchIcon(PackageName, Source, Group)
-    title: PackageName
+    required index
+    required property var model
+    property bool showSeparator: false
+    icon: Util.fetchIcon(packageItem.model.PackageName, packageItem.model.Source, packageItem.model.Group)
+    title: packageItem.model.PackageName
     allowStyledText: true
-    subtitle: "<b>"+Source+"</b>   |   " + FromVersion + cfg.packageSeparator + ToVersion
-    defaultActionButtonAction: Action {
+    subtitle: "<b>" + packageItem.model.Source + "</b>   |   " + packageItem.model.FromVersion + cfg.packageSeparator + packageItem.model.ToVersion
+    defaultActionButtonAction: QQC2.Action {
         icon.name: "showinfo"
         onTriggered: {
-            if(Source.startsWith("FLATPAK")) Util.commands["showFlatpakInfo"].run(FromVersion)
-            else if( Source==="AUR" ) Util.commands["showAURInfo"].run(PackageName)
-            else Util.commands["showPacmanInfo"].run(PackageName)
+            if (packageItem.model.Source.startsWith("FLATPAK")) Util.commands["showFlatpakInfo"].run(packageItem.model.FromVersion)
+            else if (packageItem.model.Source === "AUR") Util.commands["showAURInfo"].run(packageItem.model.PackageName)
+            else Util.commands["showPacmanInfo"].run(packageItem.model.PackageName)
         }
     }
     contextualActions: [
-        Action {
+        QQC2.Action {
             id: singleInstallButton
             icon.name: "run-install"
             text: i18n("Update")
             onTriggered: {
-                if(Source.startsWith("FLATPAK")) Util.commands["installFlatpak"].run(FromVersion)
-                else if( Source==="AUR" ) Util.commands["installAUR"].run(PackageName)
-                else Util.commands["installPacman"].run(PackageName)
+                if (packageItem.model.Source.startsWith("FLATPAK")) Util.commands["installFlatpak"].run(packageItem.model.FromVersion)
+                else if (packageItem.model.Source === "AUR") Util.commands["installAUR"].run(packageItem.model.PackageName)
+                else Util.commands["installPacman"].run(packageItem.model.PackageName)
             }
-            enabled: Source === "FLATPAK"|| cfg.allowSingleModification != 0
+            enabled: packageItem.model.Source === "FLATPAK" || cfg.allowSingleModification != 0
         },
-        Action {
+        QQC2.Action {
             text: i18n("Uninstall")
             icon.name: "uninstall"
             onTriggered: {
-                if(Source.startsWith("FLATPAK")) Util.commands["uninstallFlatpak"].run(FromVersion)
-                else if( Source==="AUR" ) Util.commands["uninstallAUR"].run(PackageName)
-                else Util.commands["uninstallPacman"].run(PackageName)
+                if (packageItem.model.Source.startsWith("FLATPAK")) Util.commands["uninstallFlatpak"].run(packageItem.model.FromVersion)
+                else if (packageItem.model.Source === "AUR") Util.commands["uninstallAUR"].run(packageItem.model.PackageName)
+                else Util.commands["uninstallPacman"].run(packageItem.model.PackageName)
             }
         },
-        Action {
+        QQC2.Action {
             text: i18n("Open URL")
             icon.name: "edit-link"
-            onTriggered: Qt.openUrlExternally(URL)
+            onTriggered: Qt.openUrlExternally(packageItem.model.URL)
         }
     ]
-    customExpandedViewContent: DetailsText{
+    customExpandedViewContent: DetailsText {
         id: detailsText
-        details: Desc.trim().split('\n')
+        details: (packageItem.model.Desc ?? "").trim().split('\n')
+        packageName: packageItem.model.PackageName
+        toVersion: packageItem.model.ToVersion
     }
 }

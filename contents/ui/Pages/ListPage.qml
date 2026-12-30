@@ -1,9 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
-import org.kde.plasma.plasmoid as Plasmoid
 import org.kde.plasma.extras as PlasmaExtras
-import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kitemmodels as KItemModels
 import org.kde.kirigami as Kirigami
@@ -14,7 +14,7 @@ Kirigami.Page {
     id: listPage
     property int kind: 0
     title: i18nc("@title", "Update View")
-    anchors.fill: parent
+    padding: 0
     KItemModels.KSortFilterProxyModel {
         id: filterModel
         sourceModel: packageModel
@@ -118,11 +118,6 @@ Kirigami.Page {
         }
 
         contentItem: Item{
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.top: header.bottom
-            anchors.bottom: footer.top
-
             ColumnLayout{
                 enabled: !isBusy
                 anchors.fill: parent
@@ -158,7 +153,7 @@ Kirigami.Page {
                             text: i18nc("@action:button", "Don't Allow")
                             onTriggered: {
                                 cfg.allowSingleModification = 0
-                                showAllowSingularModifications = false
+                                showAllowSingleModifications = false
                             }
                         }
                     ]
@@ -192,16 +187,22 @@ Kirigami.Page {
                     id: scrollView
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                    // HACK: workaround for https://bugreports.qt.io/browse/QTBUG-83890
+                    PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
                     contentItem: ListView {
                         id: packageView
+                        clip: true
                         spacing: Kirigami.Units.smallSpacing
+                        bottomMargin: Kirigami.Units.smallSpacing
                         model: filterModel
                         currentIndex: -1
                         boundsBehavior: Flickable.StopAtBounds
                         highlight: PlasmaExtras.Highlight { }
+                        highlightMoveDuration: Kirigami.Units.shortDuration
+                        highlightResizeDuration: Kirigami.Units.shortDuration
                         delegate: Common.PackageItem {
                             showSeparator: index !== 0
-                            width: packageView.width //- Kirigami.Units.smallSpacing * 4
+                            width: packageView.width
                         }
                         Kirigami.PlaceholderMessage {
                             anchors.centerIn: parent

@@ -1,17 +1,17 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
-import org.kde.plasma.components as PlasmaComponents
+import QtQuick.Controls as QQC2
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
-import QtQuick.Controls as QQC2
 
 PlasmaExtras.ExpandableListItem {
-    id: packageItem
-    property string link
-    property string desc
-    property bool showSeparator
+    id: newsItem
+    required index
+    required property string link
+    required property string desc
+    property bool showSeparator: false
     icon: "news-subscribe"
 
     KSvg.SvgItem {
@@ -23,17 +23,18 @@ PlasmaExtras.ExpandableListItem {
         imagePath: "widgets/line"
         elementId: "horizontal-line"
         width: parent.width - Kirigami.Units.gridUnit
-        visible: showSeparator
+        visible: newsItem.showSeparator
     }
-    contextualActions: Action {
+    contextualActions: [
+        QQC2.Action {
             text: i18n("Go to page")
             icon.name: "link"
-            onTriggered: Qt.openUrlExternally(link)
+            onTriggered: Qt.openUrlExternally(newsItem.link)
         }
-    customExpandedViewContent:
-        QQC2.Label{
-            text: description
-            wrapMode: Text.WordWrap
-            onLinkActivated: Qt.openUrlExternally(link)
-        }
+    ]
+    customExpandedViewContent: QQC2.Label {
+        text: newsItem.desc
+        wrapMode: Text.WordWrap
+        onLinkActivated: link => Qt.openUrlExternally(link)
+    }
 }

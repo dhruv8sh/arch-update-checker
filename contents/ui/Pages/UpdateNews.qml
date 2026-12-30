@@ -1,9 +1,9 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Controls as QQC2
-import org.kde.plasma.plasmoid as Plasmoid
 import org.kde.plasma.extras as PlasmaExtras
-import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PlasmaComponents
 import org.kde.kirigami as Kirigami
 import QtQml.XmlListModel
@@ -43,7 +43,6 @@ Kirigami.Page {
         ColumnLayout {
             enabled: !isBusy
             anchors.fill: parent
-            Layout.fillWidth: true
             XmlListModel {
                 id: feedModel
                 source: "https://archlinux.org/feeds/news/"
@@ -56,21 +55,33 @@ Kirigami.Page {
             PlasmaComponents.ScrollView {
                 id: scrollView
                 Layout.fillHeight: true
-                Layout.fillWidth : true
+                Layout.fillWidth: true
                 visible: !main.isBusy
+                // HACK: workaround for https://bugreports.qt.io/browse/QTBUG-83890
+                PlasmaComponents.ScrollBar.horizontal.policy: PlasmaComponents.ScrollBar.AlwaysOff
                 contentItem: ListView {
                     id: content
+                    clip: true
                     model: feedModel
                     currentIndex: -1
                     spacing: Kirigami.Units.smallSpacing
+                    bottomMargin: Kirigami.Units.smallSpacing
                     boundsBehavior: Flickable.StopAtBounds
                     highlight: PlasmaExtras.Highlight { }
+                    highlightMoveDuration: Kirigami.Units.shortDuration
+                    highlightResizeDuration: Kirigami.Units.shortDuration
                     delegate: Common.NewsItem {
+                        required property string head
+                        required property string hyperlink
+                        required property string description
+                        required property string pubDate
+
                         title: head
                         link: hyperlink
-                        desc: description;
-                        subtitle: pubDate.substring(0,16)
-                        showSeparator: index != 0
+                        desc: description
+                        subtitle: pubDate.substring(0, 16)
+                        showSeparator: index !== 0
+                        width: content.width
                     }
                 }
             }

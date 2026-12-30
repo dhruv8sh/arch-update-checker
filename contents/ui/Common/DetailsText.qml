@@ -1,4 +1,5 @@
- 
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 import org.kde.kquickcontrolsaddons as KQuickControlsAddons
@@ -7,7 +8,10 @@ import org.kde.plasma.extras as PlasmaExtras
 import org.kde.plasma.components as PlasmaComponents
 
 MouseArea {
+    id: detailsRoot
     required property var details
+    required property string packageName
+    required property string toVersion
     acceptedButtons: Qt.RightButton
     height: detailsGrid.height + Kirigami.Units.mediumSpacing
     onPressed: mouse => {
@@ -31,42 +35,46 @@ MouseArea {
         }
 
         PlasmaExtras.MenuItem {
-            text: i18n("Copy \'Name - New Version\'")
+            text: i18n("Copy 'Name - New Version'")
             icon: "edit-copy"
             enabled: contextMenu.text !== ""
-            onClicked: clipboard.content = Name + " - " + ToVersion
+            onClicked: clipboard.content = detailsRoot.packageName + " - " + detailsRoot.toVersion
         }
     }
     ColumnLayout {
         id: detailsGrid
-	width: parent.width
+        width: parent.width
         spacing: Kirigami.Units.smallSpacing / 4
         Repeater {
             id: repeater
-            model: details
-	    RowLayout{
-	    	Layout.fillWidth: true
-            	PlasmaComponents.Label {
-                	font: Kirigami.Theme.smallFont
-                	text: details[index].split(':')[0] + ':'
-                	textFormat: Text.PlainText
-			width: detailsGrid.width*0.2
-			Layout.minimumWidth: width
-			Layout.alignment: Qt.AlignTop
-			horizontalAlignment: Text.AlignRight
-                	opacity: 0.6
-            	}
-            	PlasmaComponents.Label {
-                	Layout.fillWidth: true
-			Layout.alignment: Qt.AlignTop
-                	font: Kirigami.Theme.smallFont
-                	text: details[index].split(':')[1]
-			elide: Text.ElideRight
-                	textFormat: Text.PlainText
-                	//wrapMode: Text.WordWrap
-                	onLinkActivated: Qt.openUrlExternally(link)
-            	}
-	    }
+            model: detailsRoot.details
+            RowLayout {
+                id: detailRow
+                required property string modelData
+                readonly property int separatorIndex: modelData.indexOf(':')
+                visible: separatorIndex !== -1
+                Layout.fillWidth: true
+                PlasmaComponents.Label {
+                    font: Kirigami.Theme.smallFont
+                    text: detailRow.separatorIndex !== -1 ? detailRow.modelData.slice(0, detailRow.separatorIndex + 1) : ""
+                    textFormat: Text.PlainText
+                    Layout.preferredWidth: detailsGrid.width * 0.2
+                    Layout.minimumWidth: detailsGrid.width * 0.2
+                    Layout.alignment: Qt.AlignTop
+                    horizontalAlignment: Text.AlignRight
+                    opacity: 0.6
+                }
+                PlasmaComponents.Label {
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignTop
+                    font: Kirigami.Theme.smallFont
+                    text: detailRow.separatorIndex !== -1 ? detailRow.modelData.slice(detailRow.separatorIndex + 1).trim() : detailRow.modelData
+                    elide: Text.ElideRight
+                    textFormat: Text.PlainText
+                    //wrapMode: Text.WordWrap
+                    onLinkActivated: link => Qt.openUrlExternally(link)
+                }
+            }
         }
     }
 }
